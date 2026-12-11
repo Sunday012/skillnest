@@ -1,5 +1,24 @@
 import { OFFICIAL_CATEGORIES } from './categories';
 
+export interface TalentProfile {
+  id: string;
+  name: string;
+  initial: string;
+  isVerified: boolean;
+  role: string;
+  category: string;
+  location: string;
+  status: 'available' | 'busy' | 'away';
+  tags: string[];
+  skills: string[];
+  rating: number;
+  reviews: number;
+  price: number;
+  about: string;
+  completion: number;
+  kycStatus?: string;
+}
+
 /**
  * CATEGORIES — the 15 official categories with mock pro-counts for display.
  * Labels are sourced from OFFICIAL_CATEGORIES (single source of truth).
@@ -29,7 +48,7 @@ export const CATEGORIES = OFFICIAL_CATEGORIES.map((c, i) => ({
   count: CATEGORY_COUNTS[c.label] ?? '—',
 }));
 
-export const FEATURED_TALENT = [
+export const FEATURED_TALENT: TalentProfile[] = [
   {
     id: '1',
     name: 'Mira Vance',
@@ -40,6 +59,7 @@ export const FEATURED_TALENT = [
     location: 'Lisbon, PT',
     status: 'available',
     tags: ['Brand Identity', 'Logo Design', 'Packaging'],
+    skills: ['Brand Identity', 'Logo Design', 'Packaging', 'Art Direction'],
     rating: 4.9,
     reviews: 212,
     price: 85,
@@ -56,6 +76,7 @@ export const FEATURED_TALENT = [
     location: 'Seoul, KR',
     status: 'busy',
     tags: ['React', 'TypeScript', 'Performance'],
+    skills: ['React', 'TypeScript', 'Performance', 'CMS Integration'],
     rating: 5.0,
     reviews: 98,
     price: 110,
@@ -72,6 +93,7 @@ export const FEATURED_TALENT = [
     location: 'Bengaluru, IN',
     status: 'away',
     tags: ['Figma', 'Design Systems', 'Research'],
+    skills: ['Figma', 'Design Systems', 'Research', 'Packaging'],
     rating: 4.9,
     reviews: 131,
     price: 95,
@@ -89,11 +111,80 @@ export const FEATURED_TALENT = [
     location: 'Tokyo, JP',
     status: 'available',
     tags: ['Blender', 'Cinema 4D', 'Unreal Engine'],
+    skills: ['Blender', 'Cinema 4D', 'Unreal Engine'],
     rating: 0,
     reviews: 0,
     price: 90,
     about: 'Recent onboarding applicant — submitted portfolio and passport ID verification for review.',
     completion: 0,
+  },
+  {
+    id: '5',
+    name: 'Elena Costa',
+    initial: 'E',
+    isVerified: true,
+    role: 'Brand Identity Designer',
+    category: 'Graphic Design',
+    location: 'Porto, PT',
+    status: 'available',
+    tags: ['Brand Identity', 'Packaging', 'Art Direction'],
+    skills: ['Brand Identity', 'Packaging', 'Art Direction', 'Logo Design'],
+    rating: 4.9,
+    reviews: 84,
+    price: 78,
+    about: 'Thoughtful identity systems and packaging for independent food and beverage brands.',
+    completion: 98,
+  },
+  {
+    id: '6',
+    name: 'Noah Kim',
+    initial: 'N',
+    isVerified: true,
+    role: 'Web Designer',
+    category: 'Web Design',
+    location: 'Vancouver, CA',
+    status: 'available',
+    tags: ['Figma', 'Web Design', 'Design Systems'],
+    skills: ['Figma', 'Web Design', 'Design Systems', 'Prototyping'],
+    rating: 4.8,
+    reviews: 67,
+    price: 88,
+    about: 'Conversion-focused websites and scalable design systems for growing teams.',
+    completion: 97,
+  },
+  {
+    id: '7',
+    name: 'Amara Okafor',
+    initial: 'A',
+    isVerified: true,
+    role: 'Software Developer — React',
+    category: 'Software Development',
+    location: 'Lagos, NG',
+    status: 'available',
+    tags: ['React', 'TypeScript', 'CMS Integration'],
+    skills: ['React', 'TypeScript', 'CMS Integration', 'Performance'],
+    rating: 4.9,
+    reviews: 73,
+    price: 92,
+    about: 'Reliable React implementations with accessible interfaces and maintainable content systems.',
+    completion: 99,
+  },
+  {
+    id: '8',
+    name: 'Leo Martin',
+    initial: 'L',
+    isVerified: true,
+    role: 'Video Editor',
+    category: 'Video Editing',
+    location: 'Madrid, ES',
+    status: 'available',
+    tags: ['Product Video', 'Premiere Pro', 'Color Grading'],
+    skills: ['Product Video', 'Premiere Pro', 'Color Grading', 'Motion Graphics'],
+    rating: 4.8,
+    reviews: 59,
+    price: 72,
+    about: 'Polished product films and launch edits, from story cut through final color.',
+    completion: 96,
   },
 ];
 

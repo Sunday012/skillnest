@@ -3,6 +3,8 @@ import { View, Text, ScrollView, TextInput, Pressable, StyleSheet, Platform } fr
 import { useRouter } from 'expo-router';
 import { OFFICIAL_CATEGORIES } from '../../../src/constants/categories';
 import { LiveMilestoneBox } from '../../../src/components/buying/LiveMilestoneBox';
+import { useJobs } from '../../../src/context/JobsContext';
+import type { JobItem, JobMilestone } from '../../../src/constants/buyingData';
 
 interface MilestoneRow {
   id: string;
@@ -12,6 +14,7 @@ interface MilestoneRow {
 
 export default function PostJobScreen() {
   const router = useRouter();
+  const { addJob } = useJobs();
 
   // Form state
   const [jobTitle, setJobTitle] = useState('');
@@ -22,6 +25,8 @@ export default function PostJobScreen() {
   const [locationPref, setLocationPref] = useState('');
   const [skills, setSkills] = useState('');
   const [hasFile, setHasFile] = useState(false);
+  const [remotePreference, setRemotePreference] = useState<JobItem['remotePreference']>('Remote');
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   // Milestones state with default values from HTML mockup
   const [milestones, setMilestones] = useState<MilestoneRow[]>([
@@ -35,6 +40,7 @@ export default function PostJobScreen() {
     setMilestones(prev =>
       prev.map(m => (m.id === id ? { ...m, [field]: value } : m))
     );
+    clearFieldError('milestones');
   };
 
   const addMilestone = () => {
@@ -43,22 +49,74 @@ export default function PostJobScreen() {
       ...prev,
       { id: Date.now().toString(), title: `Milestone ${nextId}`, amount: '500' },
     ]);
+    clearFieldError('milestones');
   };
 
   const removeMilestone = (id: string) => {
     if (milestones.length <= 1) return; // Keep at least one row
     setMilestones(prev => prev.filter(m => m.id !== id));
+    clearFieldError('milestones');
+  };
+
+  const parseMilestoneAmount = (value: string) => {
+    const amount = Number(value.replace(/[$,\s]/g, ''));
+    return Number.isFinite(amount) ? amount : 0;
   };
 
   // Calculate live totals
-  const milestonesTotal = milestones.reduce((sum, m) => {
-    // Strip non-numeric characters like '$' or commas
-    const num = parseFloat(m.amount.replace(/[^0-9.]/g, '')) || 0;
-    return sum + num;
-  }, 0);
+  const milestonesTotal = milestones.reduce((sum, m) => sum + parseMilestoneAmount(m.amount), 0);
+
+  const getJobMilestones = (): JobMilestone[] => milestones.map(item => ({
+    id: item.id,
+    title: item.title.trim(),
+    amount: parseMilestoneAmount(item.amount),
+  }));
+
+  const clearFieldError = (field: string) => {
+    setFieldErrors(previous => {
+      if (!previous[field]) return previous;
+      const next = { ...previous };
+      delete next[field];
+      return next;
+    });
+  };
+
+  const createJob = (status: JobItem['status']) => addJob({
+    title: jobTitle.trim(),
+    category: category.trim(),
+    description: description.trim(),
+    experienceLevel,
+    timeline,
+    requiredSkills: skills,
+    locationPreference: locationPref.trim() || 'Anywhere',
+    remotePreference,
+    milestones: getJobMilestones(),
+  }, status);
 
   const handlePostJob = () => {
-    router.push('/jobs');
+    const errors: Record<string, string> = {};
+    if (!jobTitle.trim()) errors.title = 'Enter a job title.';
+    if (!OFFICIAL_CATEGORIES.some(item => item.label === category.trim())) {
+      errors.category = 'Choose a category from the official list.';
+    }
+    const parsedMilestones = getJobMilestones();
+    if (parsedMilestones.some(item => item.amount < 0)) {
+      errors.milestones = "Milestone amounts can't be negative.";
+    } else if (!parsedMilestones.some(item => item.amount > 0)) {
+      errors.milestones = 'Add at least one milestone above $0.';
+    }
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors);
+      return;
+    }
+
+    const job = createJob('Active');
+    router.push(`/jobs/${job.id}` as any);
+  };
+
+  const handleSaveDraft = () => {
+    const job = createJob('Draft');
+    router.push(`/jobs/${job.id}` as any);
   };
 
   return (
@@ -89,13 +147,17 @@ export default function PostJobScreen() {
                 <TextInput
                   style={styles.input}
                   value={jobTitle}
-                  onChangeText={setJobTitle}
+                  onChangeText={value => {
+                    setJobTitle(value);
+                    clearFieldError('title');
+                  }}
                   placeholder="Rebrand for a specialty coffee roaster"
                   placeholderTextColor="#93A0B4"
                 />
                 <Text style={styles.hint}>
                   Be specific — "Rebrand for a specialty coffee roaster" beats "Need a logo".
                 </Text>
+                {!!fieldErrors.title && <Text style={styles.fieldError}>{fieldErrors.title}</Text>}
               </View>
 
               {/* Category & Experience Level */}
@@ -105,7 +167,10 @@ export default function PostJobScreen() {
                   {Platform.OS === 'web' ? (
                     <select
                       value={category}
-                      onChange={(e) => setCategory(e.target.value)}
+                      onChange={(e) => {
+                        setCategory(e.target.value);
+                        clearFieldError('category');
+                      }}
                       style={styles.webSelect as any}
                     >
                       {OFFICIAL_CATEGORIES.map(c => (
@@ -118,9 +183,13 @@ export default function PostJobScreen() {
                     <TextInput
                       style={styles.input}
                       value={category}
-                      onChangeText={setCategory}
+                      onChangeText={value => {
+                        setCategory(value);
+                        clearFieldError('category');
+                      }}
                     />
                   )}
+                  {!!fieldErrors.category && <Text style={styles.fieldError}>{fieldErrors.category}</Text>}
                 </View>
 
                 <View style={[styles.field, { flex: 1 }]}>
@@ -194,6 +263,33 @@ export default function PostJobScreen() {
                 </View>
               </View>
 
+              <View style={styles.field}>
+                <Text style={styles.label}>Work Location</Text>
+                <View style={styles.preferenceRow}>
+                  {(['Remote', 'On-site', 'Either'] as const).map(option => (
+                    <Pressable
+                      key={option}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: remotePreference === option }}
+                      onPress={() => setRemotePreference(option)}
+                      style={[
+                        styles.preferenceOption,
+                        remotePreference === option && styles.preferenceOptionSelected,
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.preferenceOptionText,
+                          remotePreference === option && styles.preferenceOptionTextSelected,
+                        ]}
+                      >
+                        {option}
+                      </Text>
+                    </Pressable>
+                  ))}
+                </View>
+              </View>
+
               {/* Skills Required */}
               <View style={styles.field}>
                 <Text style={styles.label}>Skills Required</Text>
@@ -264,6 +360,7 @@ export default function PostJobScreen() {
               <Pressable onPress={addMilestone} style={styles.addMilestoneBtn}>
                 <Text style={styles.addMilestoneText}>+ Add milestone</Text>
               </Pressable>
+              {!!fieldErrors.milestones && <Text style={styles.fieldError}>{fieldErrors.milestones}</Text>}
             </View>
 
           </View>
@@ -296,7 +393,7 @@ export default function PostJobScreen() {
               milestoneCount={milestones.length}
               milestonesTotal={milestonesTotal}
               onPost={handlePostJob}
-              onSaveDraft={() => router.push('/jobs')}
+              onSaveDraft={handleSaveDraft}
             />
 
           </View>
@@ -394,6 +491,37 @@ const styles = StyleSheet.create({
     color: '#93A0B4',
     fontFamily: 'Inter_400Regular',
     marginTop: 6,
+  },
+  fieldError: {
+    color: '#B42318',
+    fontSize: 12,
+    fontFamily: 'Inter_500Medium',
+    marginTop: 6,
+  },
+  preferenceRow: {
+    flexDirection: 'row',
+    gap: 8,
+    flexWrap: 'wrap',
+  },
+  preferenceOption: {
+    borderWidth: 1,
+    borderColor: '#E7E9F1',
+    borderRadius: 999,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    backgroundColor: '#FFFFFF',
+  },
+  preferenceOptionSelected: {
+    backgroundColor: '#FDE8EF',
+    borderColor: '#EC1257',
+  },
+  preferenceOptionText: {
+    color: '#5B6472',
+    fontSize: 12,
+    fontFamily: 'Inter_600SemiBold',
+  },
+  preferenceOptionTextSelected: {
+    color: '#C10E48',
   },
   twoCol: {
     flexDirection: 'row',

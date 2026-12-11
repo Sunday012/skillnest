@@ -92,6 +92,10 @@ The platform should eventually recommend talent based on category, required skil
 
 The recommendation system can become more accurate over time using activity, completed jobs, ratings and successful hires.
 
+### Pre-backend implementation notes
+- Job records currently live in the in-memory `JobsContext` and reset when the app refreshes; persistence must move to a backend before production.
+- The pure `matchTalent` utility is the MVP matching boundary and can be replaced by a backend recommendation endpoint without changing the recommendation UI.
+
 ## 11. Two Main Actions
 
 **FIND TALENT**

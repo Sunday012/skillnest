@@ -12,6 +12,12 @@ export interface ProposalItem {
   delivery: string;
 }
 
+export interface JobMilestone {
+  id: string;
+  title: string;
+  amount: number;
+}
+
 export interface JobItem {
   id: string;
   metaCode: string;
@@ -19,9 +25,15 @@ export interface JobItem {
   postedTime: string;
   title: string;
   description: string;
+  experienceLevel: string;
+  timeline: string;
   proposalsCount: number;
   status: 'Active' | 'In Progress' | 'Draft';
-  budget: string;
+  budget: number;
+  requiredSkills: string;
+  locationPreference: string;
+  remotePreference: 'Remote' | 'On-site' | 'Either';
+  milestones: JobMilestone[];
   proposals: ProposalItem[];
   showingText?: string;
 }
@@ -30,13 +42,23 @@ export const MOCK_JOBS: JobItem[] = [
   {
     id: 'JB-201',
     metaCode: 'JB-201',
-    category: 'Design',
+    category: 'Graphic Design',
     postedTime: 'Posted 3 days ago',
     title: 'Rebrand for a specialty coffee roaster',
     description: 'Full identity refresh: wordmark, packaging system, and a short brand guide. Existing palette can evolve but should stay warm.',
+    experienceLevel: 'Expert',
+    timeline: '1–3 months',
     proposalsCount: 14,
     status: 'Active',
-    budget: '$3,400',
+    budget: 3400,
+    requiredSkills: 'Brand identity, packaging, art direction',
+    locationPreference: 'Anywhere',
+    remotePreference: 'Remote',
+    milestones: [
+      { id: 'm-201-1', title: 'Discovery and strategy', amount: 600 },
+      { id: 'm-201-2', title: 'Concept directions', amount: 1400 },
+      { id: 'm-201-3', title: 'Final files and handover', amount: 1400 },
+    ],
     showingText: 'Showing 2 of 14 proposals — full pagination pattern TBD in a later phase.',
     proposals: [
       {
@@ -70,13 +92,22 @@ export const MOCK_JOBS: JobItem[] = [
   {
     id: 'JB-198',
     metaCode: 'JB-198',
-    category: 'Development',
+    category: 'Software Development',
     postedTime: 'Posted 1 week ago',
     title: 'Marketing site build — 6 pages, React',
     description: 'Design is finished in Figma. Need a clean React implementation with CMS-ready content structure.',
+    experienceLevel: 'Intermediate',
+    timeline: '1–3 months',
     proposalsCount: 22,
     status: 'In Progress',
-    budget: '$5,200',
+    budget: 5200,
+    requiredSkills: 'React, TypeScript, CMS integration',
+    locationPreference: 'Anywhere',
+    remotePreference: 'Remote',
+    milestones: [
+      { id: 'm-198-1', title: 'Frontend implementation', amount: 3200 },
+      { id: 'm-198-2', title: 'CMS integration and handover', amount: 2000 },
+    ],
     showingText: 'Showing 1 of 22 proposals — full pagination pattern TBD in a later phase.',
     proposals: [
       {
@@ -97,13 +128,22 @@ export const MOCK_JOBS: JobItem[] = [
   {
     id: 'JB-190',
     metaCode: 'JB-190',
-    category: 'Video',
+    category: 'Videography',
     postedTime: 'Posted 2 weeks ago',
     title: 'Quarterly product launch film',
     description: 'Not yet published — finish the brief and milestone budget to post this job.',
+    experienceLevel: 'Intermediate',
+    timeline: 'Less than 1 month',
     proposalsCount: 0,
     status: 'Draft',
-    budget: '$2,800',
+    budget: 2800,
+    requiredSkills: 'Product video, cinematography, editing',
+    locationPreference: 'Berlin, Germany',
+    remotePreference: 'On-site',
+    milestones: [
+      { id: 'm-190-1', title: 'Planning and production', amount: 1400 },
+      { id: 'm-190-2', title: 'Edit and delivery', amount: 1400 },
+    ],
     showingText: 'No proposals received yet. Finish posting to invite freelancer bids.',
     proposals: [],
   },
@@ -112,4 +152,8 @@ export const MOCK_JOBS: JobItem[] = [
 export function getJobById(id: string): JobItem {
   const found = MOCK_JOBS.find(j => j.id.toLowerCase() === id.toLowerCase() || j.metaCode.toLowerCase() === id.toLowerCase());
   return found || MOCK_JOBS[0];
+}
+
+export function formatJobBudget(amount: number): string {
+  return '$' + amount.toLocaleString('en-US');
 }

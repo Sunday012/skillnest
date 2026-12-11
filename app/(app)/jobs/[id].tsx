@@ -1,7 +1,12 @@
 import React, { useState } from 'react';
-import { View, Text, ScrollView, Pressable, StyleSheet, Modal } from 'react-native';
+import { View, Text, ScrollView, Pressable, StyleSheet, Modal, useWindowDimensions } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { getJobById } from '../../../src/constants/buyingData';
+import { formatJobBudget } from '../../../src/constants/buyingData';
+import { useJobs } from '../../../src/context/JobsContext';
+import { useUser } from '../../../src/context/UserContext';
+import { FEATURED_TALENT } from '../../../src/constants/discoveryData';
+import { TalentCard } from '../../../src/components/discovery/TalentCard';
+import { matchTalent } from '../../../src/utils/matchTalent';
 
 interface ConfirmModalState {
   proposalId: string;
@@ -12,12 +17,35 @@ interface ConfirmModalState {
 export default function JobProposalsScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
+  const { width } = useWindowDimensions();
+  const { getJob } = useJobs();
+  const { user } = useUser();
 
   // Map of proposalId -> 'accepted' | 'declined'
   const [statuses, setStatuses] = useState<Record<string, 'accepted' | 'declined'>>({});
   const [confirmModal, setConfirmModal] = useState<ConfirmModalState | null>(null);
+  const [invitedTalent, setInvitedTalent] = useState<Record<string, boolean>>({});
 
-  const job = getJobById(id || 'JB-201');
+  const job = getJob(typeof id === 'string' ? id : '');
+  const currentUserId = FEATURED_TALENT.find(
+    talent => talent.name.toLowerCase() === user.name.toLowerCase()
+  )?.id;
+
+  if (!job) {
+    return (
+      <View className="flex-1 items-center justify-center bg-bg-alt">
+        <Text style={styles.jobTitle}>Job not found</Text>
+        <Pressable onPress={() => router.replace('/jobs')} style={styles.miniBtn}>
+          <Text style={styles.miniBtnText}>Back to My Jobs</Text>
+        </Pressable>
+      </View>
+    );
+  }
+
+  const recommendations = job.status === 'Active'
+    ? matchTalent(job, FEATURED_TALENT, currentUserId)
+    : [];
+  const isWide = width >= 880;
 
   const getStatusStyle = (status: string) => {
     switch (status) {
@@ -74,9 +102,57 @@ export default function JobProposalsScreen() {
                 {job.status}
               </Text>
             </View>
-            <Text style={styles.jobBudget}>{job.budget}</Text>
+            <Text style={styles.jobBudget}>{formatJobBudget(job.budget)}</Text>
           </View>
         </View>
+
+        {job.status === 'Active' && (
+          <View style={styles.recommendationsSection}>
+            <Text style={styles.recommendationsTitle}>Recommended Talent</Text>
+            <Text style={styles.recommendationsSubtitle}>
+              A few people whose skills fit this job.
+            </Text>
+            {recommendations.length > 0 ? (
+              isWide ? (
+                <View style={styles.recommendationsGrid}>
+                  {recommendations.map(({ talent, reason }) => (
+                    <View key={talent.id} style={styles.recommendationGridItem}>
+                      <TalentCard
+                        talent={talent}
+                        recommendationReason={reason}
+                        invited={!!invitedTalent[talent.id]}
+                        onInvite={() => setInvitedTalent(previous => ({ ...previous, [talent.id]: true }))}
+                      />
+                    </View>
+                  ))}
+                </View>
+              ) : (
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  contentContainerStyle={styles.recommendationsRow}
+                >
+                  {recommendations.map(({ talent, reason }) => (
+                    <View key={talent.id} style={styles.recommendationRowItem}>
+                      <TalentCard
+                        talent={talent}
+                        recommendationReason={reason}
+                        invited={!!invitedTalent[talent.id]}
+                        onInvite={() => setInvitedTalent(previous => ({ ...previous, [talent.id]: true }))}
+                      />
+                    </View>
+                  ))}
+                </ScrollView>
+              )
+            ) : (
+              <View style={styles.noRecommendations}>
+                <Text style={styles.emptyStateText}>
+                  No matching talent yet — your job is live and freelancers can still apply.
+                </Text>
+              </View>
+            )}
+          </View>
+        )}
 
         {/* Count Label */}
         <Text style={styles.propCount}>
@@ -171,7 +247,11 @@ export default function JobProposalsScreen() {
         {/* Pagination / Empty State Note */}
         <View style={styles.emptyState}>
           <Text style={styles.emptyStateText}>
-            {job.showingText || 'End of proposals.'}
+            {job.proposals.length === 0
+              ? job.status === 'Active'
+                ? 'No proposals yet. Your job is live and freelancers can still apply.'
+                : 'No proposals received yet.'
+              : job.showingText || 'End of proposals.'}
           </Text>
         </View>
 
@@ -224,6 +304,43 @@ const styles = StyleSheet.create({
   crumbBtn: {
     marginBottom: 14,
     alignSelf: 'flex-start',
+  },
+  recommendationsSection: {
+    marginBottom: 28,
+  },
+  recommendationsTitle: {
+    color: '#10172A',
+    fontSize: 20,
+    fontFamily: 'Manrope_800ExtraBold',
+    marginBottom: 5,
+  },
+  recommendationsSubtitle: {
+    color: '#5B6472',
+    fontSize: 13,
+    fontFamily: 'Inter_400Regular',
+    marginBottom: 16,
+  },
+  recommendationsRow: {
+    gap: 14,
+    paddingBottom: 4,
+  },
+  recommendationRowItem: {
+    width: 300,
+  },
+  recommendationsGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 14,
+  },
+  recommendationGridItem: {
+    width: '32%',
+  },
+  noRecommendations: {
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#E7E9F1',
+    borderRadius: 14,
+    padding: 22,
   },
   crumbText: {
     fontSize: 13,

@@ -2,11 +2,15 @@ import React from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSaved } from '../../context/SavedContext';
+import type { TalentProfile } from '../../constants/discoveryData';
 import { AppIcon } from '../AppIcon';
 
 interface TalentCardProps {
-  talent: any;
+  talent: TalentProfile;
   layout?: 'grid' | 'row';
+  recommendationReason?: string;
+  invited?: boolean;
+  onInvite?: () => void;
 }
 
 const STATUS_DOT: Record<string, string> = {
@@ -21,7 +25,13 @@ const STATUS_LABEL: Record<string, string> = {
   away: 'Not Available',
 };
 
-export function TalentCard({ talent, layout = 'grid' }: TalentCardProps) {
+export function TalentCard({
+  talent,
+  layout = 'grid',
+  recommendationReason,
+  invited = false,
+  onInvite,
+}: TalentCardProps) {
   const router = useRouter();
   const { isTalentSaved, toggleSaveTalent } = useSaved();
   const isRow = layout === 'row';
@@ -106,10 +116,45 @@ export function TalentCard({ talent, layout = 'grid' }: TalentCardProps) {
 
       {/* Grid portfolio strip */}
       {!isRow && (
-        <View className="flex-row gap-1.5 mb-3.5">
-          <View className="flex-1 aspect-[1.4] rounded-lg bg-bg-alt" />
-          <View className="flex-1 aspect-[1.4] rounded-lg bg-bg-alt" />
-          <View className="flex-1 aspect-[1.4] rounded-lg bg-bg-alt" />
+        <View>
+          <Text style={styles.portfolioLabel}>Portfolio preview</Text>
+          <View className="flex-row gap-1.5 mb-3.5">
+            <View className="flex-1 aspect-[1.4] rounded-lg bg-bg-alt" />
+            <View className="flex-1 aspect-[1.4] rounded-lg bg-bg-alt" />
+            <View className="flex-1 aspect-[1.4] rounded-lg bg-bg-alt" />
+          </View>
+        </View>
+      )}
+
+      {recommendationReason && (
+        <Text style={styles.recommendationReason}>{recommendationReason}</Text>
+      )}
+
+      {onInvite && (
+        <View style={styles.recommendationActions}>
+          <Pressable
+            style={styles.profileAction}
+            onPress={event => {
+              event.stopPropagation();
+              router.push(`/talent/${talent.id}`);
+            }}
+          >
+            <Text style={styles.profileActionText}>View Profile</Text>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ disabled: invited }}
+            disabled={invited}
+            style={[styles.inviteAction, invited && styles.inviteActionDone]}
+            onPress={event => {
+              event.stopPropagation();
+              onInvite?.();
+            }}
+          >
+            <Text style={[styles.inviteActionText, invited && styles.inviteActionTextDone]}>
+              {invited ? 'Invited ✓' : 'Invite to Apply'}
+            </Text>
+          </Pressable>
         </View>
       )}
 
@@ -156,6 +201,57 @@ const styles = StyleSheet.create({
   statusBadgeTop: { marginTop: 8, alignSelf: 'flex-start' },
   statusDot: { width: 6, height: 6, borderRadius: 999 },
   statusText: { fontSize: 11, fontFamily: 'Inter_600SemiBold', color: '#10172A' },
+  portfolioLabel: {
+    color: '#93A0B4',
+    fontSize: 10,
+    fontFamily: 'Inter_600SemiBold',
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+    marginBottom: 6,
+  },
+  recommendationReason: {
+    color: '#5B6472',
+    fontSize: 12,
+    fontFamily: 'Inter_500Medium',
+    lineHeight: 18,
+    marginBottom: 12,
+  },
+  recommendationActions: {
+    flexDirection: 'row',
+    gap: 8,
+    marginBottom: 14,
+  },
+  profileAction: {
+    flex: 1,
+    borderWidth: 1,
+    borderColor: '#E7E9F1',
+    paddingVertical: 9,
+    borderRadius: 8,
+    alignItems: 'center',
+  },
+  profileActionText: {
+    color: '#10172A',
+    fontSize: 11,
+    fontFamily: 'Inter_700Bold',
+  },
+  inviteAction: {
+    flex: 1,
+    backgroundColor: '#EC1257',
+    paddingVertical: 9,
+    borderRadius: 8,
+    alignItems: 'center',
+  },
+  inviteActionDone: {
+    backgroundColor: '#F6F7FB',
+  },
+  inviteActionText: {
+    color: '#FFFFFF',
+    fontSize: 11,
+    fontFamily: 'Inter_700Bold',
+  },
+  inviteActionTextDone: {
+    color: '#166534',
+  },
   tag: {
     backgroundColor: '#FDE8EF',
     paddingHorizontal: 10,

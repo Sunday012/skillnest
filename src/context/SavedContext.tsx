@@ -136,7 +136,7 @@ export const SavedProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     });
   };
 
-  const isTalentSaved = (id: string) => savedTalents.some(t => t.id === t.id);
+  const isTalentSaved = (id: string) => savedTalents.some(t => t.id === id);
 
   const toggleSaveTalent = (talent: SavedTalent) => {
     setSavedTalents(prev => {

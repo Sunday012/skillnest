@@ -1,10 +1,12 @@
 import React from 'react';
 import { View, Text, ScrollView, Pressable, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
-import { MOCK_JOBS, JobItem } from '../../../src/constants/buyingData';
+import { JobItem, formatJobBudget } from '../../../src/constants/buyingData';
+import { useJobs } from '../../../src/context/JobsContext';
 
 export default function MyJobsScreen() {
   const router = useRouter();
+  const { jobs } = useJobs();
 
   const getStatusStyle = (status: JobItem['status']) => {
     switch (status) {
@@ -35,7 +37,7 @@ export default function MyJobsScreen() {
         </View>
 
         {/* Jobs List */}
-        {MOCK_JOBS.map((job) => {
+        {jobs.map((job) => {
           const statusStyle = getStatusStyle(job.status);
           return (
             <Pressable
@@ -60,7 +62,7 @@ export default function MyJobsScreen() {
                     {job.status}
                   </Text>
                 </View>
-                <Text style={styles.jobBudget}>{job.budget}</Text>
+                <Text style={styles.jobBudget}>{formatJobBudget(job.budget)}</Text>
               </View>
             </Pressable>
           );

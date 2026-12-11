@@ -18,6 +18,7 @@ import '../global.css';
 
 import { SavedProvider } from '../src/context/SavedContext';
 import { UserProvider } from '../src/context/UserContext';
+import { JobsProvider } from '../src/context/JobsContext';
 
 import { AdminAuthProvider } from '../src/context/AdminAuthContext';
 
@@ -47,16 +48,18 @@ export default function RootLayout() {
   return (
     <UserProvider>
       <SavedProvider>
-        <AdminAuthProvider>
-          <StatusBar style="dark" />
-          <Stack screenOptions={{ headerShown: false }}>
-            <Stack.Screen name="index" />
-            <Stack.Screen name="(auth)" />
-            <Stack.Screen name="onboarding" />
-            <Stack.Screen name="(app)" />
-            <Stack.Screen name="admin" />
-          </Stack>
-        </AdminAuthProvider>
+        <JobsProvider>
+          <AdminAuthProvider>
+            <StatusBar style="dark" />
+            <Stack screenOptions={{ headerShown: false }}>
+              <Stack.Screen name="index" />
+              <Stack.Screen name="(auth)" />
+              <Stack.Screen name="onboarding" />
+              <Stack.Screen name="(app)" />
+              <Stack.Screen name="admin" />
+            </Stack>
+          </AdminAuthProvider>
+        </JobsProvider>
       </SavedProvider>
     </UserProvider>
   );
