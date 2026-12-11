@@ -75,6 +75,8 @@ A job/gig posting should include:
 - Required skills
 - Attachments or reference files where applicable
 
+**Current MVP limitation:** file attachments are deferred; there is no local picker or storage integration. Until implemented, clients can include reference links in the job description.
+
 After publishing, relevant talent should be able to discover the opportunity and apply.
 
 ## 8. Job Posting + Talent Discovery
@@ -94,7 +96,7 @@ The recommendation system can become more accurate over time using activity, com
 
 ### Pre-backend implementation notes
 - Job records currently live in the in-memory `JobsContext` and reset when the app refreshes; persistence must move to a backend before production.
-- The pure `matchTalent` utility is the MVP matching boundary and can be replaced by a backend recommendation endpoint without changing the recommendation UI.
+- The recommendation UI calls `recommendationService`; its local `matchTalent` implementation can be replaced with a backend endpoint without changing the screen component.
 
 ## 11. Two Main Actions
 

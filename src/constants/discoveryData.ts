@@ -1,4 +1,12 @@
 import { OFFICIAL_CATEGORIES } from './categories';
+import type { AppIconName } from '../components/AppIcon';
+
+export interface PortfolioPreviewItem {
+  id: string;
+  type: 'image' | 'video';
+  icon: AppIconName;
+  duration?: string;
+}
 
 export interface TalentProfile {
   id: string;
@@ -215,7 +223,7 @@ export const LATEST_JOBS = [
   },
 ];
 
-export const PORTFOLIO_ITEMS = [
+export const PORTFOLIO_ITEMS: PortfolioPreviewItem[] = [
   { id: '1', type: 'image', icon: 'image-outline' },
   { id: '2', type: 'video', icon: 'film-outline', duration: '0:42' },
   { id: '3', type: 'image', icon: 'image-outline' },

@@ -48,6 +48,7 @@ export const MOCK_JOBS: JobItem[] = [
     description: 'Full identity refresh: wordmark, packaging system, and a short brand guide. Existing palette can evolve but should stay warm.',
     experienceLevel: 'Expert',
     timeline: '1–3 months',
+    // The total is 14; only the two currently displayed sample proposals are listed here.
     proposalsCount: 14,
     status: 'Active',
     budget: 3400,

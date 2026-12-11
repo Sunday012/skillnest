@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSaved } from '../../context/SavedContext';
+import { PORTFOLIO_ITEMS } from '../../constants/discoveryData';
 import type { TalentProfile } from '../../constants/discoveryData';
 import { AppIcon } from '../AppIcon';
 
@@ -118,11 +119,25 @@ export function TalentCard({
       {!isRow && (
         <View>
           <Text style={styles.portfolioLabel}>Portfolio preview</Text>
-          <View className="flex-row gap-1.5 mb-3.5">
-            <View className="flex-1 aspect-[1.4] rounded-lg bg-bg-alt" />
-            <View className="flex-1 aspect-[1.4] rounded-lg bg-bg-alt" />
-            <View className="flex-1 aspect-[1.4] rounded-lg bg-bg-alt" />
-          </View>
+          {PORTFOLIO_ITEMS.length > 0 ? (
+            <View className="flex-row gap-1.5 mb-3.5">
+              {PORTFOLIO_ITEMS.slice(0, 3).map(item => (
+                <View
+                  key={item.id}
+                  className="flex-1 aspect-[1.4] rounded-lg bg-bg-alt items-center justify-center"
+                >
+                  <AppIcon name={item.icon} size={20} color="#93A0B4" />
+                  {item.type === 'video' && item.duration && (
+                    <Text style={styles.portfolioDuration}>{item.duration}</Text>
+                  )}
+                </View>
+              ))}
+            </View>
+          ) : (
+            <View style={styles.portfolioFallback}>
+              <Text style={styles.portfolioFallbackText}>No portfolio preview available</Text>
+            </View>
+          )}
         </View>
       )}
 
@@ -208,6 +223,25 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
     letterSpacing: 0.5,
     marginBottom: 6,
+  },
+  portfolioDuration: {
+    color: '#5B6472',
+    fontSize: 10,
+    fontFamily: 'Inter_500Medium',
+    marginTop: 3,
+  },
+  portfolioFallback: {
+    aspectRatio: 4.2,
+    borderRadius: 8,
+    backgroundColor: '#F6F7FB',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 14,
+  },
+  portfolioFallbackText: {
+    color: '#93A0B4',
+    fontSize: 11,
+    fontFamily: 'Inter_500Medium',
   },
   recommendationReason: {
     color: '#5B6472',

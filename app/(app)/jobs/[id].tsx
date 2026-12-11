@@ -4,9 +4,8 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { formatJobBudget } from '../../../src/constants/buyingData';
 import { useJobs } from '../../../src/context/JobsContext';
 import { useUser } from '../../../src/context/UserContext';
-import { FEATURED_TALENT } from '../../../src/constants/discoveryData';
 import { TalentCard } from '../../../src/components/discovery/TalentCard';
-import { matchTalent } from '../../../src/utils/matchTalent';
+import { getRecommendedTalent } from '../../../src/services/recommendationService';
 
 interface ConfirmModalState {
   proposalId: string;
@@ -27,10 +26,6 @@ export default function JobProposalsScreen() {
   const [invitedTalent, setInvitedTalent] = useState<Record<string, boolean>>({});
 
   const job = getJob(typeof id === 'string' ? id : '');
-  const currentUserId = FEATURED_TALENT.find(
-    talent => talent.name.toLowerCase() === user.name.toLowerCase()
-  )?.id;
-
   if (!job) {
     return (
       <View className="flex-1 items-center justify-center bg-bg-alt">
@@ -43,7 +38,7 @@ export default function JobProposalsScreen() {
   }
 
   const recommendations = job.status === 'Active'
-    ? matchTalent(job, FEATURED_TALENT, currentUserId)
+    ? getRecommendedTalent(job, user.name)
     : [];
   const isWide = width >= 880;
 

@@ -24,6 +24,7 @@ export function matchTalent(
   ]);
   const requiredSkills = normalizeSkills(job.requiredSkills);
 
+  // Verification is an eligibility requirement, not a ranking signal.
   return talentDataset
     .filter(talent =>
       talent.isVerified &&
@@ -40,8 +41,7 @@ export function matchTalent(
       const score =
         matchedSkills.length * 10 +
         (withinBudget ? 3 : 0) +
-        (available ? 4 : 1) +
-        (talent.isVerified ? 2 : 0);
+        (available ? 4 : 1);
       const reasonParts = matchedSkills.length > 0
         ? [`Matches: ${matchedSkills.slice(0, 2).join(', ')}`]
         : [`Matches: ${talent.category}`];

@@ -24,7 +24,6 @@ export default function PostJobScreen() {
   const [timeline, setTimeline] = useState('1–3 months');
   const [locationPref, setLocationPref] = useState('');
   const [skills, setSkills] = useState('');
-  const [hasFile, setHasFile] = useState(false);
   const [remotePreference, setRemotePreference] = useState<JobItem['remotePreference']>('Remote');
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
@@ -115,6 +114,11 @@ export default function PostJobScreen() {
   };
 
   const handleSaveDraft = () => {
+    if (getJobMilestones().some(item => item.amount < 0)) {
+      setFieldErrors({ milestones: "Milestone amounts can't be negative." });
+      return;
+    }
+
     const job = createJob('Draft');
     router.push(`/jobs/${job.id}` as any);
   };
@@ -302,17 +306,11 @@ export default function PostJobScreen() {
                 />
               </View>
 
-              {/* Attachments */}
               <View style={styles.field}>
-                <Text style={styles.label}>Attachments</Text>
-                <Pressable
-                  style={[styles.dropzone, hasFile && styles.dropzoneFilled]}
-                  onPress={() => setHasFile(!hasFile)}
-                >
-                  <Text style={styles.dropzoneText}>
-                    {hasFile ? '✓ Brief_CoffeeRoaster_v2.pdf attached' : '⬆ Drop briefs, references, or brand files'}
-                  </Text>
-                </Pressable>
+                <Text style={styles.label}>Reference files</Text>
+                <Text style={styles.attachmentNote}>
+                  File attachments are not available yet. Add reference links to the job description for now.
+                </Text>
               </View>
 
             </View>
@@ -528,26 +526,11 @@ const styles = StyleSheet.create({
     gap: 16,
     flexWrap: 'wrap',
   },
-  dropzone: {
-    borderWidth: 1.5,
-    borderStyle: 'dashed',
-    borderColor: '#E7E9F1',
-    borderRadius: 12,
-    padding: 28,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#F6F7FB',
-  },
-  dropzoneFilled: {
-    borderStyle: 'solid',
-    borderColor: '#EC1257',
-    backgroundColor: '#FDE8EF',
-  },
-  dropzoneText: {
+  attachmentNote: {
+    color: '#5B6472',
     fontSize: 13.5,
     fontFamily: 'Inter_500Medium',
-    color: '#5B6472',
-    textAlign: 'center',
+    lineHeight: 19,
   },
   milestoneBuilder: {
     backgroundColor: '#FFFFFF',
